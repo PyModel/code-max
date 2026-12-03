@@ -10,13 +10,20 @@ the risk, and an honest `COMPLETE` / `PARTIAL` / `BLOCKED` report.
 
 ## How it works
 
+- **Every coding task starts with `grill-with-docs`.** The agent checks the request against
+  project docs, code and tests before editing. It looks up facts itself and asks you only
+  about decisions that change the outcome. On hosts where only a user can invoke the named
+  skill, it uses `grilling` and `domain-modeling`; if unavailable, `code-max` runs the grill
+  inline. No extra installation is required. A resumed task reuses its agreed criteria.
 - **Three modes.** Focused, Substantial, and High-risk. The mode sets how much process
   applies, so a small fix doesn't get migration-level ceremony. High-risk triggers (auth,
   payments, migrations, concurrency, public APIs, and others) are listed explicitly.
 - **One loop.** Inspect, pin the contract and invariant, get a baseline, change the smallest
   coherent slice, then verify. A failure is sorted as an implementation defect, a bad
   assumption, an environment problem, or an ambiguous contract, and the agent loops back
-  to the matching step.
+  to the matching step. The agent finishes the requested goal, not just the interview, plan
+  or first passing slice. It checks each agreed result, continues any safe, authorized work,
+  and identifies the exact unblock for anything it cannot finish. A review stays a review.
 - **Delegation, with one writer.** Fan out only for independent, read-only slices; brief each
   worker with an objective, scope, output contract, budget, and timeout; treat returns as
   evidence, not verdicts; report failed or unrun slices as gaps; review independently and

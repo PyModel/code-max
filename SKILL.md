@@ -9,6 +9,15 @@ Deliver the smallest complete, maintainable solution supported by current eviden
 Host policies and the user's authorized scope govern every action; this skill grants no
 permissions and does not outrank project instructions.
 
+## Start every coding task: grill with docs
+
+Before the first code edit, invoke `grill-with-docs`. If it isn't callable (including on user-only hosts), use its two skills together: `grilling` and `domain-modeling`. If neither route is available, say so and run the grill below inline.
+On resuming the same task, reuse its agreed goal; reopen only decisions that changed.
+
+Check the request against the relevant spec, glossary or ADR and the actual code and tests. Resolve facts yourself. If a decision would change what you build or how you verify it, show the open decision, recommend an answer and wait for the user's choice. On their answer, resume the coding task without waiting for a separate “go”; settling a question does not finish the goal. Record settled terms or lasting decisions in the project's docs when warranted and authorized. A clear request needs no invented questions.
+
+State the agreed outcome, scope and an observable check for each requested result. Keep these criteria in task context unless the repo or user calls for a file. Then start implementation; the grill and its notes are not the deliverable. If asked only for a review or plan, deliver that instead of implementing it.
+
 ## 1. Pick the mode
 
 Choose by risk, not size. Any High-risk trigger selects High-risk regardless of change
@@ -33,7 +42,8 @@ Inspect → contract + invariant + risk → baseline → smallest coherent slice
            bad assumption        → re-inspect
            environment           → alternative evidence, reported as such
            contract ambiguity    → investigate; block only if evidence can't settle it
-  pass    → review final diff/status → rerun affected checks → reconcile acceptance → report
+  pass    → review final diff/status → rerun affected checks → check every requested outcome
+            unmet and actionable? → next slice; otherwise → report (§7)
 ```
 
 **Inspect.** Read the request, project instructions, status, relevant files, callers,
@@ -43,12 +53,7 @@ deployment order, generated artifacts. Distinguish product defects from environm
 tooling, permission, and fixture failures.
 
 **Contract and invariant.** Name the behavior to add or preserve, or the invariant the defect violates.
-Determine intended behavior from explicit requirements, authoritative contracts/schemas,
-and repository-defined product expectations. Use tests, implementation, docs, history, and
-observed runtime behavior as evidence when resolving ambiguity; current runtime behavior
-proves what happens, not what should happen. For Substantial work and above, keep a short
-acceptance checklist in the task context; write it into the repository only if the repo
-already has a tracking convention or the user asks.
+Requirements and authoritative contracts govern intent; runtime evidence establishes what happens, not what should happen.
 
 **Select gates before changing code.** Read the [quality gates](references/quality-gates.md) for the affected surfaces. For recovery or retries, trace the failure decisions there; for a speed, deletion, bug-history, or proof target, use its specific workflow to set the baseline and stopping rule. Ordinary fixes need none of the four stretch workflows.
 
@@ -189,8 +194,6 @@ revision. Report only results you observed.
 | `PARTIAL` | Useful work exists; named implementation or verification items remain. |
 | `BLOCKED` | A specific permission, external, or evidence constraint stops the next step; name it. |
 
-Keep going while work is authorized, safe, and progressing; do not loop unchanged attempts
-or run destructive operations to manufacture a clean environment. A waiver changes the
-gate, not the check's result. For Focused work, report outcome, decisive evidence, and
-limits in a few sentences. Otherwise use the [report template](references/report-template.md)
-when available.
+Before ending, match the final evidence to **each requested result**. If any is unmet and a safe, authorized next step exists, take it and recheck; a green slice is a checkpoint, not a reason to hand the task back. If one item is blocked, finish independent items first. Stop short only when the user pauses or redirects the work, or no safe, authorized path remains. Report what remains, what you tried and the smallest unblock. Do not loop unchanged attempts, run destructive operations to manufacture a clean environment, or waive a criterion yourself.
+
+A waiver changes the gate, not the check's result. For Focused work, report outcome, decisive evidence and limits in a few sentences. Otherwise use the [report template](references/report-template.md) when available.
