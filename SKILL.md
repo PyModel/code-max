@@ -5,7 +5,8 @@ description: Use when designing, implementing, debugging, reviewing, testing, or
 
 # code-max
 
-Deliver the smallest complete, maintainable solution supported by current evidence.
+Keep working until the user's requested outcome is verified. A patch or one passing test is not itself the outcome.
+Deliver the smallest complete, maintainable solution within scope. If asked only for a plan or review, deliver that, not an implementation.
 Host policies and the user's authorized scope govern every action; this skill grants no
 permissions and does not outrank project instructions.
 
@@ -29,11 +30,12 @@ infrastructure/deployment changes with broad blast radius.
 
 ```text
 Inspect → contract + invariant + risk → baseline → smallest coherent slice → verify
-  failure? implementation defect → fix
+  failure? implementation defect → fix the cause → rerun the failed check and affected checks
            bad assumption        → re-inspect
            environment           → alternative evidence, reported as such
            contract ambiguity    → investigate; block only if evidence can't settle it
-  pass    → review final diff/status → rerun affected checks → reconcile acceptance → report
+  pass    → compare with the whole request → next slice if work remains
+  finish  → review final diff/status → rerun affected checks (failure reopens the loop) → report per §7
 ```
 
 **Inspect.** Read the request, project instructions, status, relevant files, callers,
@@ -43,12 +45,10 @@ deployment order, generated artifacts. Distinguish product defects from environm
 tooling, permission, and fixture failures.
 
 **Contract and invariant.** Name the behavior to add or preserve, or the invariant the defect violates.
-Determine intended behavior from explicit requirements, authoritative contracts/schemas,
-and repository-defined product expectations. Use tests, implementation, docs, history, and
-observed runtime behavior as evidence when resolving ambiguity; current runtime behavior
-proves what happens, not what should happen. For Substantial work and above, keep a short
-acceptance checklist in the task context; write it into the repository only if the repo
-already has a tracking convention or the user asks.
+Before editing, name each requested result and an observable check for it; one sentence suffices for a small fix.
+Use explicit requirements, authoritative contracts/schemas and project expectations to determine intent; runtime proves what happens, not what should happen.
+Look up facts in code, tests, docs and history. Ask only if an unresolved decision changes the outcome, risk or permission needed; otherwise proceed without another go-ahead.
+For Substantial work and above, keep a short checklist in task context; add a repo file only by convention or request.
 
 **Select gates before changing code.** Read the [quality gates](references/quality-gates.md) for the affected surfaces. For recovery or retries, trace the failure decisions there; for a speed, deletion, bug-history, or proof target, use its specific workflow to set the baseline and stopping rule. Ordinary fixes need none of the four stretch workflows.
 
@@ -189,8 +189,8 @@ revision. Report only results you observed.
 | `PARTIAL` | Useful work exists; named implementation or verification items remain. |
 | `BLOCKED` | A specific permission, external, or evidence constraint stops the next step; name it. |
 
-Keep going while work is authorized, safe, and progressing; do not loop unchanged attempts
-or run destructive operations to manufacture a clean environment. A waiver changes the
-gate, not the check's result. For Focused work, report outcome, decisive evidence, and
-limits in a few sentences. Otherwise use the [report template](references/report-template.md)
-when available.
+Match each requested result to evidence from the final version. If any result is unmet or unverified and a safe, authorized step remains, take it.
+A failed check is a reason to investigate, not a stopping point. Change the approach when the evidence calls for it; don't repeat unchanged attempts or run destructive operations to manufacture a clean environment.
+If one item is blocked, finish independent items first. Honor a user pause or redirect immediately.
+Use `PARTIAL` or `BLOCKED` only at a genuine stopping point: name what remains unverified, why, and the smallest action needed to continue.
+A waiver changes the gate, not the check's result. For Focused work, report outcome, evidence and limits briefly; otherwise use the [report template](references/report-template.md) when available.

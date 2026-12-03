@@ -13,10 +13,13 @@ the risk, and an honest `COMPLETE` / `PARTIAL` / `BLOCKED` report.
 - **Three modes.** Focused, Substantial, and High-risk. The mode sets how much process
   applies, so a small fix doesn't get migration-level ceremony. High-risk triggers (auth,
   payments, migrations, concurrency, public APIs, and others) are listed explicitly.
-- **One loop.** Inspect, pin the contract and invariant, get a baseline, change the smallest
-  coherent slice, then verify. A failure is sorted as an implementation defect, a bad
-  assumption, an environment problem, or an ambiguous contract, and the agent loops back
-  to the matching step.
+- **Finish the requested goal.** Before editing, the agent identifies each requested result
+  and how to check it. It looks up facts itself and asks only about decisions that change the
+  outcome, risk or permissions. If you request both CLI and API support, a passing CLI test
+  is a cue to work on the API, not to hand the task back. Failed checks lead to diagnosis
+  and rechecking, not weaker tests. If part is blocked, the agent finishes independent work,
+  reports what it verified on the final version, and names what would unblock the rest.
+  A review stays a review, a plan stays a plan, and a request to pause takes precedence.
 - **Delegation, with one writer.** Fan out only for independent, read-only slices; brief each
   worker with an objective, scope, output contract, budget, and timeout; treat returns as
   evidence, not verdicts; report failed or unrun slices as gaps; review independently and
