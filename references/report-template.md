@@ -17,6 +17,15 @@ Verification:
 - Command or manual check -> observed result
 - Mark FAIL, NOT RUN, WAIVED, NOT APPLICABLE distinctly from PASS
 
+Target-specific evidence (include only the requested rows):
+- Recovery: failure point -> effect state -> owner/action -> caller result; fault-injection check
+- Speed: metric/workload -> baseline vs candidate, spread, ratio; equivalence and resource checks
+- Removal: counting rule -> before/after and net %; preserved contracts tested, unknown consumers
+- Historical bugs: sources/range -> fix IDs, property + oracle, witness/seed, red/green evidence;
+  count property-covered fixes separately from example-only, unmapped and unverified fixes
+- Invariants: scope/predicate -> assumptions -> proof, reachable counterexample, bound or open item;
+  link derivation or replay and identify transitions or surfaces not covered
+
 Findings:
 - Severity; location; impact; fixed or next action
 

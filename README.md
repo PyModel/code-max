@@ -26,8 +26,13 @@ the risk, and an honest `COMPLETE` / `PARTIAL` / `BLOCKED` report.
 - **Design rules.** Seven rule groups for the code the agent writes (ownership, boundaries,
   effects, failure, dependencies, change surface, tests) with a priority order for when
   they conflict, and review questions to answer against non-trivial diffs.
-- **References on demand.** [Quality gates](references/quality-gates.md) for affected
-  domains and a [report template](references/report-template.md) for non-trivial work.
+- **Failure and recovery.** Trace what failed, whether the effect happened, who can recover,
+  and what the caller sees. For example, a payment timeout after commit is an unknown outcome:
+  reconcile it or replay with downstream deduplication; a transient error alone doesn't make
+  a second charge safe. Test the lost acknowledgement, cancellation and retry exhaustion.
+- **References on demand.** Pick [quality gates](references/quality-gates.md) before the
+  change, from domain logic and input validation through deployment and recovery. Use the
+  [report template](references/report-template.md) to distinguish met targets from gaps.
 
 ## Install
 
@@ -48,7 +53,17 @@ Use code-max to fix the token refresh race. Preserve existing APIs.
 Use code-max for a read-only review of the payment retry path.
 ```
 
-The skill says to skip trivial edits.
+For larger goals, ask for the outcome directly. Only the requested workflow applies:
+
+| Ask | Evidence to expect |
+| --- | --- |
+| Make this operation 100× faster | Paired measurements on the same workload, equivalent results, actual speedup and remaining bottleneck. |
+| Delete half the codebase without breaking behavior | Before/after counts under one counting rule, consumer and behavior comparisons, and anything unsafe to remove. |
+| Turn every historical bug into a property test | A fix-to-property ledger, generated cases, reproducible failures, and explicit exceptions or missing history. |
+| Find implicit invariants and prove them or find counterexamples | Scoped predicates, assumptions and replayable evidence; proofs, counterexamples, bounded searches and open obligations reported separately. |
+
+These are targets, not promised results. A routine fix still follows the short loop;
+trivial cosmetic edits skip the skill.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 ---
 name: code-max
-description: Use when implementing, debugging, reviewing, refactoring, hardening, or migrating code where correctness matters, such as multi-step changes, regressions, data or API migrations, and security or trust boundaries. Enforces evidence-backed acceptance criteria, regression protection, clean minimal diffs, and an honest completion report in any language or toolchain. Skip trivial edits such as typo fixes or one-line cosmetic changes.
+description: Use when designing, implementing, debugging, reviewing, testing, or migrating code where correctness matters. Covers error handling, retries and resilience, performance targets, behavior-preserving code removal, historical bugs as property tests, and invariant proofs or counterexamples. Scale verification to risk; skip trivial cosmetic edits.
 ---
 
 # code-max
@@ -42,13 +42,15 @@ radius: API consumers, persisted data, concurrency, cache/state ownership, featu
 deployment order, generated artifacts. Distinguish product defects from environment,
 tooling, permission, and fixture failures.
 
-**Contract and invariant.** Identify the violated invariant before choosing the patch.
+**Contract and invariant.** Name the behavior to add or preserve, or the invariant the defect violates.
 Determine intended behavior from explicit requirements, authoritative contracts/schemas,
 and repository-defined product expectations. Use tests, implementation, docs, history, and
 observed runtime behavior as evidence when resolving ambiguity; current runtime behavior
 proves what happens, not what should happen. For Substantial work and above, keep a short
 acceptance checklist in the task context; write it into the repository only if the repo
 already has a tracking convention or the user asks.
+
+**Select gates before changing code.** Read the [quality gates](references/quality-gates.md) for the affected surfaces. For recovery or retries, trace the failure decisions there; for a speed, deletion, bug-history, or proof target, use its specific workflow to set the baseline and stopping rule. Ordinary fixes need none of the four stretch workflows.
 
 **Baseline.** Record pre-existing failures. Establish pre-fix evidence proportionate to the
 defect: prefer a failing automated regression test when practical; otherwise the smallest
@@ -81,10 +83,9 @@ security, concurrency, compatibility, resources. Remove debug artifacts, dead co
 unrelated formatting. For High-risk work, request an independent read-only review scoped to
 correctness per section 3 when available, without blocking required work; its absence is a
 reported limitation, not by itself a reason for `PARTIAL`. Rerun affected checks after the
-last relevant edit; an old green run does not verify a new tree. When available, load
-[quality gates](references/quality-gates.md) for affected domains; for Substantial work and
-above also answer its review questions against the final diff; if a reference is missing,
-use this protocol and note it only when it materially reduces verification.
+last relevant edit; an old green run does not verify a new tree. For Substantial work and
+above, answer the quality gates' review questions against the final diff. If a reference is
+missing, use this protocol and report any material gap.
 
 ## 3. Delegation
 
@@ -127,13 +128,11 @@ every addition: am I adding code, or a new place future readers must understand?
   validate → commit, with the irreversible step as small as possible. Side effects show in
   names and signatures. Every resource has an owner whose cleanup runs on success,
   exception, cancellation, timeout, and partial initialization.
-- **Failure.** Every external call has a deliberate timeout. Bound anything that grows:
-  retries, queues, concurrency, input and payload size, batches, recursion, caches,
-  request duration, log volume. Retry only transient failures (timeout, rate limit,
-  unavailable), never permanent ones (invalid input, authorization, violated invariant),
-  and make retried operations idempotent. Errors carry what failed, where, on which
-  input, whether retry is appropriate, and the cause; expected outcomes are values,
-  exceptions are for the exceptional.
+- **Failure.** Bound external waits and growth (work, queues, payloads, retries, caches,
+  logs). Classify the cause separately from whether a side effect happened. A timeout
+  after sending a write is an unknown outcome, not permission to repeat it. Handle at
+  the layer that owns recovery; otherwise propagate the cause and safe context. Use the
+  language's normal error channel and keep caller-visible failure distinct from success.
 - **Dependencies.** Pass volatile dependencies in (clock, randomness, identifiers,
   filesystem, network, database, providers) instead of reading globals. Keep interfaces
   smaller than implementations and translate provider-specific details at the owning
